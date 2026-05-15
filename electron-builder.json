@@ -1,0 +1,45 @@
+{
+  "appId": "com.videovault.app",
+  "productName": "Video Vault",
+  "directories": {
+    "output": "release"
+  },
+  "asar": true,
+  "asarUnpack": [
+    "node_modules/.prisma/**/*",
+    "node_modules/@prisma/client/**/*",
+    "node_modules/ffmpeg-static/**/*",
+    "node_modules/ffprobe-static/**/*",
+    "prisma/**/*"
+  ],
+  "extraResources": [
+    {
+      "from": "node_modules/.prisma",
+      "to": "node_modules/.prisma"
+    },
+    {
+      "from": "node_modules/@prisma/client",
+      "to": "node_modules/@prisma/client"
+    },
+    {
+      "from": "prisma",
+      "to": "prisma"
+    }
+  ],
+  "files": [
+    "dist-electron/**/*",
+    "out/**/*",
+    "node_modules/**/*",
+    "node_modules/.prisma/**/*",
+    "node_modules/@prisma/client/**/*",
+    "package.json",
+    "prisma/**/*",
+    ".env",
+    "build/**/*"
+  ],
+  "afterPack": "scripts/copy-prisma.js",
+  "win": {
+    "target": "nsis",
+    "icon": "build/icon.ico"
+  }
+}

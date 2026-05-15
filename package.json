@@ -1,0 +1,53 @@
+{
+  "name": "video-vault",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"next dev\" \"wait-on http://localhost:3000 && electron .\"",
+    "build": "next build",
+    "electron:build": "tsc -p electron/tsconfig.json",
+    "copy:prisma": "cpx \"node_modules/.prisma/**/*\" \"release/win-unpacked/resources/app/node_modules/.prisma\"",
+    "dist": "prisma generate && yarn build:next && yarn electron:build && electron-builder --dir && yarn copy:prisma && electron-builder",
+    "postinstall": "prisma generate",
+    "build:next": "cross-env ELECTRON_BUILD=true next build",
+    "build:electron": "yarn dist"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "concurrently": "^9.2.1",
+    "cross-env": "^10.1.0",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
+    "fluent-ffmpeg": "^2.1.3",
+    "lucide-react": "^1.14.0",
+    "next": "16.2.6",
+    "prisma": "^5.22.0",
+    "radix-ui": "^1.4.3",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "shadcn": "^4.7.0",
+    "tailwind-merge": "^3.6.0",
+    "tw-animate-css": "^1.4.0",
+    "wait-on": "^9.0.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/ffprobe-static": "^2.0.3",
+    "@types/fluent-ffmpeg": "^2.1.28",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "cpx": "^1.5.0",
+    "electron": "^42.0.1",
+    "electron-builder": "^26.8.1",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.6",
+    "nodemon": "^3.1.14",
+    "tailwindcss": "^4",
+    "tsx": "^4.21.0",
+    "typescript": "^5"
+  },
+  "main": "dist-electron/main.js"
+}
