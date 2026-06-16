@@ -10,19 +10,17 @@ interface Props {
 }
 
 export default function CameraRecorder({ onSaved, scanTrigger }: Props) {
+  const [open, setOpen] = useState(false)
+  const [recording, setRecording] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [seconds, setSeconds] = useState(0)
+
   const videoRef = useRef<HTMLVideoElement>(null)
   const mrRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
   const streamRef = useRef<MediaStream | null>(null)
   const pendingAutoStartRef = useRef(false)
   const currentOrderCodeRef = useRef<string | null>(null)
-
-  const [open, setOpen] = useState(false)
-  const [recording, setRecording] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [seconds, setSeconds] = useState(0)
-
-  // ── helpers ──────────────────────────────────────────────────────────────
 
   const findPreferredVideoDeviceId = useCallback(async () => {
     if (!navigator?.mediaDevices?.enumerateDevices) return null
@@ -39,6 +37,16 @@ export default function CameraRecorder({ onSaved, scanTrigger }: Props) {
     } catch {
       return null
     }
+  }, [])
+
+  const closeCamera = useCallback(() => {
+    if (mrRef.current?.state === 'recording') mrRef.current.stop()
+    streamRef.current?.getTracks().forEach(t => t.stop())
+    streamRef.current = null
+    setOpen(false)
+    setRecording(false)
+    setSaving(false)
+    setSeconds(0)
   }, [])
 
   const startRec = useCallback(() => {
@@ -92,16 +100,6 @@ export default function CameraRecorder({ onSaved, scanTrigger }: Props) {
       setOpen(false)
     }
   }, [findPreferredVideoDeviceId, startRec])
-
-  const closeCamera = useCallback(() => {
-    if (mrRef.current?.state === 'recording') mrRef.current.stop()
-    streamRef.current?.getTracks().forEach(t => t.stop())
-    streamRef.current = null
-    setOpen(false)
-    setRecording(false)
-    setSaving(false)
-    setSeconds(0)
-  }, [])
 
   const stopRec = () => {
     mrRef.current?.stop()
@@ -192,7 +190,9 @@ export default function CameraRecorder({ onSaved, scanTrigger }: Props) {
                     ? '💾 Đang lưu...'
                     : recording
                     ? `🔴 Đang quay — ${formatTime(seconds)}`
-                    : currentOrderCodeRef.current
+                      // eslint-disable-next-line react-hooks/refs
+                    : currentOrderCodeRef?.current
+                              // eslint-disable-next-line react-hooks/refs
                     ? `📦 Chuẩn bị quay đơn ${currentOrderCodeRef.current}...`
                     : '📷 Xem trước Camera'}
                 </span>
@@ -210,6 +210,7 @@ export default function CameraRecorder({ onSaved, scanTrigger }: Props) {
             </div>
 
             {/* Order code banner (scan mode) */}
+            {/* eslint-disable-next-line react-hooks/refs */}
             {currentOrderCodeRef.current && (
               <div
                 style={{
@@ -235,6 +236,7 @@ export default function CameraRecorder({ onSaved, scanTrigger }: Props) {
                     letterSpacing: 1,
                   }}
                 >
+                  {/* eslint-disable-next-line react-hooks/refs */}
                   {currentOrderCodeRef.current}
                 </span>
               </div>
@@ -261,8 +263,10 @@ export default function CameraRecorder({ onSaved, scanTrigger }: Props) {
                   }}
                 >
                   ● REC {formatTime(seconds)}
+                  {/* eslint-disable-next-line react-hooks/refs */}
                   {currentOrderCodeRef.current && (
                     <span style={{ marginLeft: 8, opacity: 0.85 }}>
+                      {/* eslint-disable-next-line react-hooks/refs */}
                       #{currentOrderCodeRef.current}
                     </span>
                   )}

@@ -18,9 +18,6 @@ export interface ScanTrigger {
 /** Convert Windows/Unix local path → Electron local-file:// URL (with proper encoding) */
 export function toLocalUrl(filePath: string): string {
   const normalized = filePath.replace(/\\/g, '/')
-  // const withSlash = normalized.startsWith('/') ? normalized : '/' + normalized
-  // encodeURI encodes spaces → %20 but keeps : / intact
-  // return `local-file:///${encodeURI(withSlash)}`
   return encodeURI(`file:///${normalized}`)
 }
 

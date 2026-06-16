@@ -3,6 +3,8 @@ import { contextBridge, ipcRenderer } from 'electron'
 contextBridge.exposeInMainWorld('electron', {
     importVideo: () => ipcRenderer.invoke('import-video'),
     getVideos: () => ipcRenderer.invoke('get-videos'),
+    renameVideo: (id: string, title: string) =>
+        ipcRenderer.invoke('rename-video', { id, title }),
     deleteVideo: (id: string, deleteFile: boolean) =>
         ipcRenderer.invoke('delete-video', { id, deleteFile }),
     saveRecordedVideo: (buffer: ArrayBuffer, filename: string, orderCode?: string) =>

@@ -207,6 +207,25 @@ app.whenReady().then(() => {
         return prisma.video.findMany({ orderBy: { createdAt: 'desc' } })
     })
 
+    ipcMain.handle('rename-video', async (_event, { id, title }: { id: string; title: string }) => {
+        await prismaInit;
+
+        const nextTitle = title.trim()
+        if (!nextTitle) {
+            return { success: false, error: 'Video title is required' }
+        }
+
+        const video = await prisma.video.findUnique({ where: { id } })
+        if (!video) return { success: false, error: 'Video not found' }
+
+        const updated = await prisma.video.update({
+            where: { id },
+            data: { title: nextTitle },
+        })
+
+        return { success: true, video: updated }
+    })
+
     ipcMain.handle('open-data-folder', async () => {
         const userDataPath = app.getPath('userData')
         const recordingsPath = path.join(userDataPath, 'recordings')

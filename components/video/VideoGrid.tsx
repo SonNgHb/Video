@@ -7,10 +7,11 @@ interface Props {
   videos: Video[]
   search: string
   onPlay: (video: Video) => void
+  onRename: (video: Video) => void
   onDelete: (video: Video) => void
 }
 
-export default function VideoGrid({ videos, search, onPlay, onDelete }: Props) {
+export default function VideoGrid({ videos, search, onPlay, onRename, onDelete }: Props) {
   if (videos.length === 0) {
     return (
       <div
@@ -46,6 +47,7 @@ export default function VideoGrid({ videos, search, onPlay, onDelete }: Props) {
           key={video.id}
           video={video}
           onClick={() => onPlay(video)}
+          onRename={() => onRename(video)}
           onDelete={() => onDelete(video)}
         />
       ))}

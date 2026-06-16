@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 interface Props {
   /** Called when a barcode is successfully scanned */
@@ -19,36 +19,59 @@ interface Props {
 export default function BarcodeListener({ onScan, minLength = 4, maxDelay = 80 }: Props) {
   const bufferRef = useRef('')
   const lastKeyTimeRef = useRef(0)
+  const timeoutRef = useRef<number | null>(null)
+
+  const flushBuffer = useCallback(() => {
+    if (timeoutRef.current) {
+      window.clearTimeout(timeoutRef.current)
+      timeoutRef.current = null
+    }
+
+    const code = bufferRef.current.trim()
+    bufferRef.current = ''
+    if (code.length >= minLength) {
+      onScan(code)
+    }
+  }, [minLength, onScan])
 
   useEffect(() => {
+    const scheduleFlush = () => {
+      if (timeoutRef.current) {
+        window.clearTimeout(timeoutRef.current)
+      }
+      if (bufferRef.current.length >= minLength) {
+        timeoutRef.current = window.setTimeout(flushBuffer, maxDelay * 3)
+      }
+    }
+
     const handleKeyDown = (e: KeyboardEvent) => {
       const now = Date.now()
       const elapsed = now - lastKeyTimeRef.current
       lastKeyTimeRef.current = now
 
-      // Reset buffer if typing is too slow (human typing)
-      if (elapsed > maxDelay && bufferRef.current.length > 0) {
-        bufferRef.current = ''
-      }
-
-      if (e.key === 'Enter') {
-        const code = bufferRef.current.trim()
-        bufferRef.current = ''
-        if (code.length >= minLength) {
-          onScan(code)
-        }
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        flushBuffer()
         return
       }
 
-      // Accumulate printable characters only
       if (e.key.length === 1) {
+        if (elapsed > maxDelay && bufferRef.current.length > 0) {
+          // If characters arrive too slowly, assume human typing and restart buffer.
+          bufferRef.current = ''
+        }
         bufferRef.current += e.key
+        scheduleFlush()
       }
     }
 
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onScan, minLength, maxDelay])
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      if (timeoutRef.current) {
+        window.clearTimeout(timeoutRef.current)
+      }
+    }
+  }, [flushBuffer, maxDelay])
 
   return null
 }

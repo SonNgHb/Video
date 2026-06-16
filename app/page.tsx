@@ -8,12 +8,15 @@ import AppToolbar from '@/components/layout/AppToolbar'
 import VideoGrid from '@/components/video/VideoGrid'
 import VideoPlayerModal from '@/components/video/VideoPlayerModal'
 import DeleteConfirmModal from '@/components/video/DeleteConfirmModal'
+import RenameVideoModal from '@/components/video/RenameVideoModal'
 import BarcodeListener from '@/components/scanner/BarcodeListener'
 
 export default function HomePage() {
   const [videos, setVideos] = useState<Video[]>([])
   const [search, setSearch] = useState('')
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null)
+  const [renameTarget, setRenameTarget] = useState<Video | null>(null)
+  const [renaming, setRenaming] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<Video | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [scanTrigger, setScanTrigger] = useState<ScanTrigger | null>(null)
@@ -26,6 +29,7 @@ export default function HomePage() {
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { loadVideos().then() }, [loadVideos])
+
   const handleImport = async () => {
     try {
       const result = await window.electron.importVideo()
@@ -49,6 +53,22 @@ export default function HomePage() {
     setDeleting(false)
     setDeleteTarget(null)
     loadVideos()
+  }
+
+  const handleRename = async (title: string) => {
+    if (!renameTarget) return
+
+    setRenaming(true)
+    const result = await window.electron.renameVideo(renameTarget.id, title)
+    setRenaming(false)
+
+    if (!result.success) {
+      alert(result.error || 'Rename video failed')
+      return
+    }
+
+    setRenameTarget(null)
+    loadVideos().then()
   }
 
   /** Called by BarcodeListener when a barcode is scanned */
@@ -145,6 +165,7 @@ export default function HomePage() {
           videos={filtered}
           search={search}
           onPlay={setSelectedVideo}
+          onRename={setRenameTarget}
           onDelete={setDeleteTarget}
         />
       </main>
@@ -152,6 +173,17 @@ export default function HomePage() {
       <VideoPlayerModal
         video={selectedVideo}
         onClose={() => setSelectedVideo(null)}
+      />
+
+      <RenameVideoModal
+        key={renameTarget?.id ?? 'rename-video-modal'}
+        video={renameTarget}
+        saving={renaming}
+        onConfirm={handleRename}
+        onCancel={() => {
+          setRenameTarget(null)
+          setRenaming(false)
+        }}
       />
 
       <DeleteConfirmModal
