@@ -10,6 +10,7 @@ import VideoPlayerModal from '@/components/video/VideoPlayerModal'
 import DeleteConfirmModal from '@/components/video/DeleteConfirmModal'
 import RenameVideoModal from '@/components/video/RenameVideoModal'
 import BarcodeListener from '@/components/scanner/BarcodeListener'
+import Decorate from "@/components/decorate";
 
 export default function HomePage() {
   const [videos, setVideos] = useState<Video[]>([])
@@ -105,94 +106,95 @@ export default function HomePage() {
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
       `}</style>
+      <Decorate>
+        {/* ── Barcode scanner listener (invisible) ── */}
+        <BarcodeListener onScan={handleBarcodeScan} />
 
-      {/* ── Barcode scanner listener (invisible) ── */}
-      <BarcodeListener onScan={handleBarcodeScan} />
-
-      {/* ── Scan notification banner ── */}
-      {scanBanner && (
-        <div
-          style={{
-            position: 'fixed', top: 72, left: '50%',
-            transform: 'translateX(-50%)',
-            zIndex: 300,
-            background: 'linear-gradient(135deg,#065f46,#047857)',
-            border: '1px solid rgba(16,185,129,0.4)',
-            borderRadius: 14,
-            padding: '12px 24px',
-            display: 'flex', alignItems: 'center', gap: 12,
-            boxShadow: '0 12px 40px rgba(0,0,0,0.5)',
-            animation: 'slideDown 0.2s ease',
-          }}
-        >
-          {/* Barcode icon */}
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="2">
-            <path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14" />
-            <path d="M3 9h4M7 9h8M3 15h8M15 15h6" opacity="0.5" />
-          </svg>
-          <div>
-            <div style={{ color: '#6ee7b7', fontSize: 11, fontWeight: 600, marginBottom: 2 }}>
-              MÃ VẬN ĐƠN ĐÃ QUÉT
+        {/* ── Scan notification banner ── */}
+        {scanBanner && (
+            <div
+                style={{
+                  position: 'fixed', top: 72, left: '50%',
+                  transform: 'translateX(-50%)',
+                  zIndex: 300,
+                  background: 'linear-gradient(135deg,#065f46,#047857)',
+                  border: '1px solid rgba(16,185,129,0.4)',
+                  borderRadius: 14,
+                  padding: '12px 24px',
+                  display: 'flex', alignItems: 'center', gap: 12,
+                  boxShadow: '0 12px 40px rgba(0,0,0,0.5)',
+                  animation: 'slideDown 0.2s ease',
+                }}
+            >
+              {/* Barcode icon */}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="2">
+                <path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14" />
+                <path d="M3 9h4M7 9h8M3 15h8M15 15h6" opacity="0.5" />
+              </svg>
+              <div>
+                <div style={{ color: '#6ee7b7', fontSize: 11, fontWeight: 600, marginBottom: 2 }}>
+                  MÃ VẬN ĐƠN ĐÃ QUÉT
+                </div>
+                <div style={{ color: '#fff', fontSize: 15, fontWeight: 800, letterSpacing: 1 }}>
+                  {scanBanner}
+                </div>
+              </div>
+              <div
+                  style={{
+                    marginLeft: 8,
+                    background: 'rgba(16,185,129,0.2)',
+                    borderRadius: 8, padding: '4px 10px',
+                    color: '#34d399', fontSize: 11, fontWeight: 600,
+                  }}
+              >
+                📹 Đang mở camera...
+              </div>
             </div>
-            <div style={{ color: '#fff', fontSize: 15, fontWeight: 800, letterSpacing: 1 }}>
-              {scanBanner}
-            </div>
-          </div>
-          <div
-            style={{
-              marginLeft: 8,
-              background: 'rgba(16,185,129,0.2)',
-              borderRadius: 8, padding: '4px 10px',
-              color: '#34d399', fontSize: 11, fontWeight: 600,
-            }}
-          >
-            📹 Đang mở camera...
-          </div>
-        </div>
-      )}
+        )}
 
-      <AppHeader search={search} onSearchChange={setSearch} />
+        <AppHeader search={search} onSearchChange={setSearch} />
 
-      <AppToolbar
-        videoCount={filtered.length}
-        onImport={handleImport}
-        onCameraSaved={loadVideos}
-        scanTrigger={scanTrigger}
-      />
-
-      <main style={{ padding: '28px 32px' }}>
-        <VideoGrid
-          videos={filtered}
-          search={search}
-          onPlay={setSelectedVideo}
-          onRename={setRenameTarget}
-          onDelete={setDeleteTarget}
+        <AppToolbar
+            videoCount={filtered.length}
+            onImport={handleImport}
+            onCameraSaved={loadVideos}
+            scanTrigger={scanTrigger}
         />
-      </main>
 
-      <VideoPlayerModal
-        video={selectedVideo}
-        onClose={() => setSelectedVideo(null)}
-      />
+        <main style={{ padding: '28px 32px' }}>
+          <VideoGrid
+              videos={filtered}
+              search={search}
+              onPlay={setSelectedVideo}
+              onRename={setRenameTarget}
+              onDelete={setDeleteTarget}
+          />
+        </main>
 
-      <RenameVideoModal
-        key={renameTarget?.id ?? 'rename-video-modal'}
-        video={renameTarget}
-        saving={renaming}
-        onConfirm={handleRename}
-        onCancel={() => {
-          setRenameTarget(null)
-          setRenaming(false)
-        }}
-      />
+        <VideoPlayerModal
+            video={selectedVideo}
+            onClose={() => setSelectedVideo(null)}
+        />
 
-      <DeleteConfirmModal
-        video={deleteTarget}
-        deleting={deleting}
-        onConfirmWithFile={() => handleDelete(true)}
-        onConfirmKeepFile={() => handleDelete(false)}
-        onCancel={() => setDeleteTarget(null)}
-      />
+        <RenameVideoModal
+            key={renameTarget?.id ?? 'rename-video-modal'}
+            video={renameTarget}
+            saving={renaming}
+            onConfirm={handleRename}
+            onCancel={() => {
+              setRenameTarget(null)
+              setRenaming(false)
+            }}
+        />
+
+        <DeleteConfirmModal
+            video={deleteTarget}
+            deleting={deleting}
+            onConfirmWithFile={() => handleDelete(true)}
+            onConfirmKeepFile={() => handleDelete(false)}
+            onCancel={() => setDeleteTarget(null)}
+        />
+      </Decorate>
     </div>
   )
 }

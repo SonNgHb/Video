@@ -69,6 +69,11 @@ function checkVideoCodec(filePath: string): Promise<{
 
 // Phải gọi TRƯỚC app.whenReady để scheme được treat như secure origin
 // (hỗ trợ fetch API, range requests cho video streaming)
+function normalizeVideoPath(filePath: string) {
+    const normalized = path.normalize(path.resolve(filePath))
+    return process.platform === 'win32' ? normalized.toLowerCase() : normalized
+}
+
 protocol.registerSchemesAsPrivileged([
     {
         scheme: 'local-file',
@@ -93,7 +98,6 @@ function createWindow() {
             preload: path.join(__dirname, 'preload.js'),
             contextIsolation: true,
             nodeIntegration: false,
-            // fix tạm để Next localhost load được file local
             webSecurity: false,
         },
     })
@@ -107,14 +111,11 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
-    // Serve local video files qua custom protocol local-file://
-    // Dùng net.fetch để hỗ trợ range requests (cần thiết để seek video)
     protocol.handle('local-file', async (request) => {
         const url = new URL(request.url)
 
         let filePath = decodeURIComponent(url.pathname)
 
-        // /D:/Video/a.mp4 -> D:/Video/a.mp4
         if (filePath.startsWith('/')) {
             filePath = filePath.slice(1)
         }
@@ -140,7 +141,24 @@ app.whenReady().then(() => {
             return null
         }
 
-        const file = result.filePaths[0]
+        const file = path.resolve(result.filePaths[0])
+        const selectedPathKey = normalizeVideoPath(file)
+        const existingVideos = await prisma.video.findMany({
+            select: { id: true, title: true, path: true },
+        })
+        const duplicate = existingVideos.find(
+            (video) => normalizeVideoPath(video.path) === selectedPathKey
+        )
+
+        if (duplicate) {
+            return {
+                success: false,
+                duplicate: true,
+                existingVideo: duplicate,
+                message: `Video "${duplicate.title}" đã được import rồi.`,
+            }
+        }
+
         const codecInfo = await checkVideoCodec(file)
 
         if (!codecInfo.isH264) {
